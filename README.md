@@ -5,9 +5,11 @@ A 3D cribbage game that runs in any phone browser. Open `index.html` through a w
 | File | What it does |
 |---|---|
 | `rules.js` | The rules, scoring and computer player. Draws nothing. |
-| `materials.js` | Grows the woods, metals, stones and opal. |
+| `materials.js` | Grows the woods, metals, stones and opals. |
+| `finishes.js` | The finish shop: saw marks, stains, paints, clear coats and how shiny they are. |
 | `board.js` | Board shapes, holes, inlays, pegs and tables. |
-| `cards.js` | Draws every card face and back. |
+| `cards.js` | The decks: draws every card, and lets you swap suits, numbers, corners, layouts and backs. |
+| `suits.js` `courts.js` `courts2.js` `backs.js` `numbers.js` | The suit shapes, the royals, the backs and the lettering. |
 | `felt.js` | The card engine: hold, drag, flick, spin, bend, put down. Knows nothing about cribbage, so any card game can use it. |
 | `shuffle.js` | The riffle and the bridge: 52 bending cards and two thumbs. Also usable for any card game. |
 | `pwa.js` `sw.js` | Makes it an app: on the home screen, and playable without internet. |
@@ -16,6 +18,13 @@ A 3D cribbage game that runs in any phone browser. Open `index.html` through a w
 | `hands.js` | What your fingers do: shuffle, deal, throw, brush the crib together, move your pegs. |
 | `app.js` | A match from start to finish, menus and touch. |
 | `learn.js` `looks.js` `friend.js` `net.js` `sound.js` | Lessons, looks menu, live play, connection, sound. |
+
+## Later
+
+- A workshop where you build your own cribbage board.
+- A lathe to turn your own pegs.
+
+## Notes
 
 The sounds in `recordings.js` are cut from real recordings by Kenney (kenney.nl), public domain (CC0).
 

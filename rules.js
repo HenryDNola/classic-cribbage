@@ -18,12 +18,17 @@ const Rules = (() => {
     const all = starter == null ? hand.slice() : [...hand, starter], n = all.length, out = [];
     for (let m = 3; m < 1 << n; m++) { let t = 0; const cs = []; for (let i = 0; i < n; i++) if (m >> i & 1) { t += value(all[i]); cs.push(all[i]) } if (t === 15 && cs.length > 1) out.push({ kind: 'fifteen', cards: cs, pts: 2 }) }
     out.sort((a, b) => a.cards.length - b.cards.length);
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (rank(all[i]) === rank(all[j])) out.push({ kind: 'pair', cards: [all[i], all[j]], pts: 2 });
     const by = [...Array(13)].map(() => []); for (const c of all) by[rank(c)].push(c);
+    for (const k of by) if (k.length > 1) out.push({ kind: ['', '', 'pair', 'royal', 'double'][k.length], cards: k.slice(), pts: k.length * (k.length - 1) }); // three of a kind is 6 and four is 12. Nobody counts those in pairs
     for (let r = 0; r < 13;) { if (!by[r].length) { r++; continue } let e = r; while (e < 13 && by[e].length) e++; if (e - r >= 3) { let runs = [[]]; for (let k = r; k < e; k++) runs = runs.flatMap(x => by[k].map(c => [...x, c])); for (const x of runs) out.push({ kind: 'run', cards: x, pts: x.length }) } r = e }
     if (hand.length === 4 && hand.every(c => suit(c) === suit(hand[0]))) { if (starter != null && suit(starter) === suit(hand[0])) out.push({ kind: 'flush', cards: all, pts: 5 }); else if (!crib) out.push({ kind: 'flush', cards: hand.slice(), pts: 4 }) }
     if (starter != null) { const j = hand.find(c => rank(c) === 10 && suit(c) === suit(starter)); if (j != null) out.push({ kind: 'nobs', cards: [j, starter], pts: 1 }) }
     return out;
+  }
+  /* the way people see a hand: runs that share cards are one thing together with the pair in them, a double run. parts: what it is made of */
+  function groups(list) {
+    const runs = list.filter(c => c.kind === 'run'); if (runs.length < 2) return list.map(c => ({ ...c, parts: [c] })); const at = new Set(runs.flatMap(r => r.cards)), inside = list.filter(c => ['pair', 'royal', 'double'].includes(c.kind) && c.cards.every(q => at.has(q))), parts = [...runs, ...inside], one = { kind: 'runs', cards: [...at], pts: parts.reduce((a, c) => a + c.pts, 0), parts, name: runs.length === 2 ? 'Double run' : runs.length === 3 ? 'Triple run' : 'Double double run' };
+    return [...list.filter(c => !parts.includes(c)).map(c => ({ ...c, parts: [c] })), one];
   }
   const total = list => list.reduce((a, c) => a + c.pts, 0);
 
@@ -147,6 +152,6 @@ const Rules = (() => {
   function toss(g, p, level, rnd = Math.random) {
     const all = throws(g.dealt[p], g.dealer === p); if (level === 0) { const s = all.slice().sort((a, b) => b.sure - a.sure); return s[Math.min(s.length - 1, rnd() * 5 | 0)].toss } if (level === 1) return all[rnd() < .72 ? 0 : 1 + (rnd() * 2 | 0)].toss; return all[0].toss;
   }
-  return { rank, suit, value, RANK, SUIT, RNAME, plural, nameOf, random, shuffle, combos, total, quick, pegging, Game, throws, choose, toss, setCrib, cribOf };
+  return { rank, suit, value, RANK, SUIT, RNAME, plural, nameOf, random, shuffle, combos, groups, total, quick, pegging, Game, throws, choose, toss, setCrib, cribOf };
 })();
 if (typeof module !== 'undefined') module.exports = Rules;
