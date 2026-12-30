@@ -1,1 +1,22 @@
-# classic-cribbage
+# Classic Cribbage 29
+
+A 3D cribbage game that runs in any phone browser. Open `index.html` through a web server.
+
+| File | What it does |
+|---|---|
+| `rules.js` | The rules, scoring and computer player. Draws nothing. |
+| `materials.js` | Grows the woods, metals, stones and opal. |
+| `board.js` | Board shapes, holes, inlays, pegs and tables. |
+| `cards.js` | Draws every card face and back. |
+| `felt.js` | The card engine: hold, drag, flick, spin, bend, put down. Knows nothing about cribbage, so any card game can use it. |
+| `shuffle.js` | The riffle and the bridge: 52 bending cards and two thumbs. Also usable for any card game. |
+| `pwa.js` `sw.js` | Makes it an app: on the home screen, and playable without internet. |
+| `table.js` | The camera, the moving cards and pegs. |
+| `talk.js` | Says points the way players say them: 15-2, 15-4, double run of 8 is 12. |
+| `hands.js` | What your fingers do: shuffle, deal, throw, brush the crib together, move your pegs. |
+| `app.js` | A match from start to finish, menus and touch. |
+| `learn.js` `looks.js` `friend.js` `net.js` `sound.js` | Lessons, looks menu, live play, connection, sound. |
+
+The sounds in `recordings.js` are cut from real recordings by Kenney (kenney.nl), public domain (CC0).
+
+Play it here: https://henrydnola.github.io/classic-cribbage/
