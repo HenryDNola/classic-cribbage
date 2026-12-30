@@ -31,8 +31,8 @@ class Match {
   caughtUp() { if (this.replaying && !this.fast) { this.replaying = false; this.settle() } }
   lane(p) { return p === this.me ? 0 : 1 } get them() { return 1 - this.me } name(p) { return p === this.me ? 'You' : this.mode === 'live' ? (Net.theirs?.name || 'Your friend') : this.foe || 'Them' }
   who(p) { return p === this.me ? 'You' : esc(this.name(p)) }
-  /* the deck lies with whoever does not deal, across the board from the crib */
-  get deck() { return { x: L.deckX, y: this.g.dealer === this.me ? L.theirY : L.mineY } }
+  /* the dealer sets the deck down in front of themselves */
+  get deck() { return { x: L.deckX, y: this.g.dealer === this.me ? L.mineY : L.theirY } }
   save() { if (this.mode === 'cpu') store.set('game', this.g.phase === 'over' ? null : { v: 2, salted: this.salted, seed: this.seed, level: this.level, foe: this.foe, acts: this.acts }) }
   /* the next thing a player does: from memory, from your hands, from the computer, or from the other phone */
   async take(p, ask) {
@@ -111,7 +111,7 @@ class Match {
     for (const [id, o] of want) { if (!Table.card[id]) Table.get(id, deckAt); all.push(Table.send(id, o, ms)) } return Promise.all(all);
   }
   /* the usual places on the table, for whoever does not aim. what: mine, theirs or crib */
-  spot(what, i = 0) { const g = this.g; if (what === 'crib') return { x: L.cribX, y: g.dealer === this.me ? L.mineY : L.theirY, rz: 0 }; const mine = what === 'mine', deck = (g.dealer === this.me) !== mine, x0 = deck ? L.rowX : L.deckX + L.pw * .18, st = deck ? L.rowW / 3 : (L.cribX - L.pw * 1.24 - 8 - x0) / 3; /* next to the deck, or next to the crib */ return { x: x0 + Math.min(L.pw * .86, st) * i, y: mine ? L.mineY : L.theirY, rz: 0 } }
+  spot(what, i = 0) { const g = this.g; if (what === 'crib') return { x: L.cribX, y: g.dealer === this.me ? L.mineY : L.theirY, rz: 0 }; const mine = what === 'mine', deck = (g.dealer === this.me) === mine, x0 = deck ? L.rowX : L.deckX + L.pw * .18, st = deck ? L.rowW / 3 : (L.cribX - L.pw * 1.24 - 8 - x0) / 3; /* the dealer has the deck and the crib there too, so their cards lie closer together */ return { x: x0 + Math.min(L.pw * .86, st) * i, y: mine ? L.mineY : L.theirY, rz: 0 } }
 
   /* ---- counting the hands ---- */
   async count() {
@@ -190,7 +190,7 @@ const rules = () => sheet(`<h2>How to count</h2><h3>In your hand and the crib</h
 /* ============ start ============ */
 $('go').onclick = () => { const s = store.get('game', null); begin(s ? { seed: s.seed, level: s.level, acts: s.acts, foe: s.foe, salted: s.v === 2 ? s.salted : false } : {}) }; $('fresh').onclick = () => { store.set('game', null); begin({}) }; $('levels').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.level = +b.dataset.l; savePrefs(); levels(); Sound.fx('pick') } };
 $('friend').onclick = () => { Friend.ask() }; $('learnb').onclick = () => { Learn.menu() }; $('looksb').onclick = $('gear').onclick = () => { Looks.open() }; $('menu').onclick = () => { cls.contains('learn') ? Learn.menu() : menu() }; $('back').onclick = () => { look(false) };
-let sized = 0; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { Table.measure(); if (cls.contains('game') && !cls.contains('look')) { gameView(0); if (M?.shown) M.shown.y = L.showY; if (M?.rest) M.rest = {}; M?.cut?.at(L.cx, M.cutY(M.cut.mine)); M?.badge?.(); M?.place?.(0) } else if (!cls.contains('look')) homeView(0) }, 120) });
+let sized = 0; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { Table.measure(); if (cls.contains('game') && !cls.contains('look')) { gameView(0); if (M?.shown) M.shown.y = L.showY; if (M?.rest) M.rest = {}; M?.cut?.at(L.cx, M.cutY()); M?.badge?.(); M?.place?.(0) } else if (!cls.contains('look')) homeView(0) }, 120) });
 const QUALITY = () => { const max = Table.gl.capabilities.maxTextureSize, w = Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1); return Math.min(max, w > 2600 ? 3072 : w > 1500 ? 2560 : 2048, +(new URLSearchParams(location.search).get('q')) || 9999) };
 const applyBoard = () => (Sound.made.board = { wood: 'wood', metal: 'metal' }[Mat.ALL[prefs.mat]?.kind || 'wood'] || 'stone', Board.build({ mat: prefs.mat, cut: prefs.cut, style: prefs.style, inlay: prefs.inlay, gloss: prefs.gloss, fin: Mat.ALL[prefs.mat]?.kind === 'wood' ? Finish.of(prefs.mat) : null }, { quality: QUALITY(), onSwap: n => { Table.seat(); if (n) { Table.measure(); if (cls.contains('game') && !cls.contains('looks')) gameView(0) } Table.draw() } }));
 (async () => {

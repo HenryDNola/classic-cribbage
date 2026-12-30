@@ -38,7 +38,7 @@ const Cut = (() => {
     function move(sx, sy) { if (!hold) return; const o = hold.o; moved = Math.max(moved, Math.hypot(sx - hold.x0, sy - hold.y0)); const d = Math.hypot(o.x, o.y), floor = (n - U.k) * t; if (o === U) { const z = floor + 7 + Math.min(20, d * .22); put(U, sx + hold.dx, sy + hold.dy, z) } else { put(T, sx + hold.dx, sy + hold.dy, floor + 6 + Math.min(34, d * .3)); T.flat = clamp(Math.hypot(T.x, T.y) / (w * .7)) } wake = 3; on.move?.() }
     async function up() {
       const h = hold; hold = null; if (!h) return; if (h.o === T) { on.drop?.(); if (moved < 10 && Math.hypot(T.x, T.y) < w * .3) on.tapcard?.(); return }
-      if (moved < 10 && !T.on) { aside(); return } if (moved < 10 && T.on) { close(); return }
+      if (moved < 10 && !T.on) { aside(-1); return } if (moved < 10 && T.on) { close(); return }
       const near = Math.abs(U.x) < w * .62 && Math.abs(U.y) < long * .6; if (T.on && near) { close(); return } if (!away()) { if (on.locked) { aside(); return } await fly(U, { x: 0, y: 0, z: (n - U.k) * t }, 170); Sound.fx('square', .4 * quiet); if (!hold) U.k = 0; return } lay();
     }
     const lay = () => fly(U, { z: 0 }, 170).then(() => { if (U.z < 1) Sound.fx('place', .8 * quiet, pan(U.x)) });
@@ -50,12 +50,12 @@ const Cut = (() => {
     function hand() { const m = nextUp().m, v = new THREE.Vector3(); m.updateWorldMatrix(true, false); m.getWorldPosition(v); T.hidden = true; m.visible = false; wake = 3; return { x: v.x + innerWidth / 2, y: innerHeight / 2 - v.y, z: v.z, w, rx: tilt * (1 - T.flat), rz: -nextUp().p[3], up: 0 } }
 
     const pose = q => { G.position.set(Table.X(q.x), Table.Y(q.y), 0); G.scale.setScalar(q.s); G.rotation.set(-q.r, 0, 0) }, glide = (a, b, ms) => Table.tween(ms, q => { const c = {}; for (const k in a) c[k] = a[k] + (b[k] - a[k]) * q; pose(c); wake = 3 }, { e: 'io', key: 'cutG' }), here = () => ({ x, y, s: 1, r: tilt });
-    const api = { scene, under: true, step, down, move, up, start, aside, close, pull, hand, on, w, tilt, U, T, free: false, get k() { return U.k }, get away() { return away() }, get back() { return back }, get holding() { return hold ? (hold.o === U ? 'part' : 'card') : null }, get moved() { return moved },
+    const api = { scene, step, down, move, up, start, aside, close, pull, hand, on, w, tilt, U, T, free: false, get k() { return U.k }, get away() { return away() }, get back() { return back }, get holding() { return hold ? (hold.o === U ? 'part' : 'card') : null }, get moved() { return moved },
       /* where words go: on top of the deck, or on top of the part that lies next to it */
       spot(part) { const r = ref(part ? { x: U.x, y: U.y, z: U.z + U.k * t } : { x: 0, y: 0, z: (U.k ? low() : n) * t }); return { x: r[0], y: r[1] } },
       top() { const h = low() + U.k; return { x, y: y - h * t * si, z: h * t * co, w, rx: tilt } },
       show(from, ms = 420) { return glide({ x: from.x, y: from.y, s: from.w / w, r: 0 }, here(), ms) }, hide(to, ms = 420) { return glide(here(), { x: to.x, y: to.y, s: to.w / w, r: 0 }, ms) },
-      at(nx, ny) { x = nx; y = ny; pose(here()); wake = 3 }, gone() { const i = Table.layers.indexOf(api); if (i >= 0) Table.layers.splice(i, 1); for (const k of ['U', 'T', 'G']) Table.stop('cut' + k); for (const c of cards) c.m.material.dispose(); shade.material.dispose(); shade.geometry.dispose(); Table.draw() } };
+      at(nx, ny) { x = nx; y = ny; pose(here()); wake = 3 }, gone() { Table.above(null); const i = Table.layers.indexOf(api); if (i >= 0) Table.layers.splice(i, 1); for (const k of ['U', 'T', 'G']) Table.stop('cut' + k); for (const c of cards) c.m.material.dispose(); shade.material.dispose(); shade.geometry.dispose(); Table.draw() } };
     pose(here()); Table.layers.push(api); return api;
   }
   return { create };
