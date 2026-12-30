@@ -86,5 +86,5 @@ const Shuffle = (() => {
     function move(a, b, ms) { return Table.tween(ms, q => { const m = k => a[k] + (b[k] - a[k]) * q; G.position.set(Table.X(m('x')), Table.Y(m('y')), 0); G.scale.setScalar(m('s')); G.rotation.set(-m('r'), 0, m('z')) }, { e: 'io' }) }
     Table.layers.push(api); return api;
   }
-  return { create };
+  return { create, SHADE };
 })();

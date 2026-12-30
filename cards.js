@@ -221,7 +221,7 @@ const Cards = (() => {
       /* leaf: thin gold, never perfectly flat */
       if(m.r>.02){vec2 z=t*vec2(13.,18.);vec3 n=normalize(N+vec3(sn(z)-.5,sn(z+9.)-.5,0.)*.22);vec3 r=reflect(v,n);float s=lum(E(r,2.6))*.8+pow(max(0.,dot(r,sun)),10.)*1.1;vec3 g=col*(.62+.75*s)+vec3(1.,.86,.55)*pow(s,2.)*.16;col=mix(col,g,m.r);}
       if(opal1>.5&&!fr&&m.g>.02){vec3 X=vec3(1.,0.,0.),Y=vec3(0.,1.,0.);col=mix(col,shown(opal((t-.5)*vec2(3.3,4.6),v,X,Y,N)),m.g);}
-      float sh=pow(max(0.,dot(reflect(v,N),sun)),14.);col+=sh*.10;col*=.90+.10*N.z;col*=1.-.30*smoothstep(-3.5,-.5,d);
+      float sh=pow(max(0.,dot(reflect(v,N),sun)),14.);col+=sh*.10;col*=.90+.10*N.z;/* a bent hand: the side that turns away from the lamp is in the shade */col*=1.+clamp(-N.x*.54-N.x*N.x*.24,-.30,.07);col*=1.-.30*smoothstep(-3.5,-.5,d);
       col=mix(col,col*.42,dim);col+=glowC*glow*(smoothstep(-26.,-1.,d)*.85+.04);gl_FragColor=vec4(col,al*a1);}`;
   const SHV = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', SHF = 'varying vec2 u;uniform float k,a1;void main(){vec2 p=(u-.5)*2.;vec2 q=abs(p)*vec2(1.5,2.)-vec2(1.5-.36,2.-.36);float b=.05+.34*k;float d=length(max(q+b,0.))+min(max(q.x+b,q.y+b),0.);gl_FragColor=vec4(0.,0.,.01,a1*(.58-.22*k)*smoothstep(b+.12,-.10,d-.06));}';
   const all = new Set(); let geo, geoS;
